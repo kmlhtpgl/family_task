@@ -1,6 +1,4 @@
-import json
 from html import escape
-from pathlib import Path
 
 import streamlit as st
 from datetime import date, datetime, timedelta
@@ -45,8 +43,6 @@ from utils.admin_helpers import load_admin_password, save_admin_password
 from utils.kiosk_helpers import get_prayer_times, get_audio_bytes, get_weather
 from utils.page_chrome import render_admin_section_header, render_focus_panel, render_page_header, render_stat_strip
 from utils.styles import avatar_image
-
-DATA_DIR = Path("data")
 
 
 def admin_page(data):
@@ -1262,44 +1258,33 @@ def assign_book_tab(data):
 # -----------------------
 
 def surah_list_tab(data):
-    render_admin_section_header("Quran and dua list", "Maintain the practice catalogue and its progress rules.", "09 / CONTENT")
+    render_admin_section_header("Quran list", "Maintain the shared Quran and dua catalogue.", "09 / CONTENT")
 
-    st.info("Assign surahs or duas from the list below to children or parents via the 'Assign Surah/Dua' tab.")
+    library = sorted(
+        [
+            s for s in data.get("surahs", [])
+            if not s.get("kid_id") and not s.get("parent_id")
+        ],
+        key=lambda s: str(s.get("name", "")).casefold(),
+    )
+    surah_count = sum(1 for s in library if s.get("type", "surah") == "surah")
+    dua_count = len(library) - surah_count
+    ayahs = sum(int(s.get("total_ayahs", 0)) for s in library)
+    render_stat_strip([
+        ("Items", str(len(library)), "in the shared catalogue"),
+        ("Ayahs", str(ayahs), "available to memorise"),
+        ("Surahs", str(surah_count), f"{dua_count} duas"),
+    ])
 
-    # Seed templates button
-    templates_file = DATA_DIR / "surah_templates.json"
-    if templates_file.exists():
-        if st.button("📥 Load all surahs and duas from templates", type="primary", use_container_width=True):
-            with open(templates_file) as f:
-                templates = json.load(f)
+    if "pending_action" in st.session_state:
+        action_type, action_value = st.session_state.pending_action
+        if action_type == "surah_added":
+            st.success(f"✅ '{action_value}' is added!")
+        elif action_type == "surah_removed":
+            st.success("✅ Item is removed!")
+        del st.session_state.pending_action
 
-            existing = set()
-            for s in data.get("surahs", []):
-                existing.add((s["name"], s.get("type", "surah")))
-
-            new_items = []
-            skipped = 0
-            for t in templates:
-                key = (t["title"], t.get("type", "surah"))
-                if key not in existing:
-                    new_items.append({
-                        "name": t["title"],
-                        "type": t.get("type", "surah"),
-                        "total_ayahs": int(t["total_ayahs"]),
-                        "memorized_ayahs": 0,
-                        "status": "In Progress",
-                        "kid_id": None,
-                        "parent_id": None
-                    })
-                else:
-                    skipped += 1
-
-            if new_items:
-                add_surahs(new_items)
-                st.success(f"✅ Loaded {len(new_items)} items ({skipped} already existed)!")
-            else:
-                st.info(f"All {skipped} items already in the list.")
-            st.rerun()
+    st.markdown('<div class="admin-create-panel"><span>ADD TO THE LIBRARY</span><strong>Add a new surah or dua</strong><small>Create a clean catalogue entry before assigning it to a reader.</small></div>', unsafe_allow_html=True)
 
     item_type = st.selectbox("Type", ["Surah", "Dua"], key="surah_list_type")
 
@@ -1309,7 +1294,7 @@ def surah_list_tab(data):
     with col2:
         total_ayahs = st.number_input("Ayahs", min_value=1, max_value=300, value=7, label_visibility="collapsed")
 
-    if st.button("Add to List", type="primary"):
+    if st.button("Add to Library", type="primary"):
         if not title.strip():
             st.error("Please enter a name.")
         else:
@@ -1322,62 +1307,88 @@ def surah_list_tab(data):
                 "kid_id": None,
                 "parent_id": None
             })
-            type_label = "dua" if item_type == "Dua" else "surah"
-            st.success(f"✅ {type_label} '{title.strip()}' added!")
+            st.session_state.pending_action = ("surah_added", title.strip())
             st.rerun()
 
     st.divider()
-    st.write("### Your Quran items")
 
-    search = st.text_input("🔍 Search", placeholder="Type name...", label_visibility="collapsed")
+    st.markdown('<div class="admin-inventory-heading"><span>QURAN CATALOGUE</span><strong>Your surahs and duas</strong><small>Search, tune, or remove items from the shared library.</small></div>', unsafe_allow_html=True)
 
-    assigned = [s for s in data.get("surahs", []) if s.get("kid_id") or s.get("parent_id")]
+    search_surah = st.text_input("🔍 Search surahs and duas", placeholder="Type name to filter...", label_visibility="collapsed")
+    filtered_surahs = [s for s in library if search_surah.lower() in s["name"].lower()] if search_surah else library
 
-    if search:
-        assigned = [s for s in assigned if search.lower() in s["name"].lower()]
+    if not filtered_surahs:
+        if search_surah:
+            st.caption("No items match your search.")
+        else:
+            st.caption("No items in the Quran list yet.")
+    else:
+        prefix = f"Showing {len(filtered_surahs)} of {len(library)}" if search_surah else f"Total {len(library)}"
+        st.caption(f"{prefix} item(s)")
 
-    if not assigned:
-        st.caption("No items assigned yet.")
-        return
+    for start in range(0, len(filtered_surahs), 3):
+        row = st.columns(3, gap="medium")
+        for col, surah in zip(row, filtered_surahs[start:start + 3]):
+            with col:
+                render_surah_template_card(surah)
 
-    st.caption(f"Total {len(assigned)} assigned item(s)")
 
-    for surah in assigned:
-        assignee_name = "Unknown"
-        if surah.get("kid_id"):
-            for kid in data["kids"]:
-                if kid["id"] == surah["kid_id"]:
-                    assignee_name = f"🧒 {kid['name']}"
-                    break
-        elif surah.get("parent_id"):
-            for parent in data.get("parents", []):
-                if parent["id"] == surah["parent_id"]:
-                    assignee_name = f"👨‍👩‍👧 {parent['name']}"
-                    break
-
-        item_type = surah.get("type", "surah")
-        icon = "📖" if item_type == "surah" else "🤲"
-        type_label = "surah" if item_type == "surah" else "dua"
-
-        with st.container(border=True):
-            col_info, col_actions = st.columns([4, 1])
-
-            with col_info:
-                st.markdown(
-                    f'<div class="entity-row">'
-                    f'<div class="entity-icon">{icon}</div>'
-                    f'<div>'
-                    f'<div class="entity-title">{surah["name"]}</div>'
-                    f'<div class="entity-meta">{assignee_name} · {type_label} · {surah["total_ayahs"]} ayahs · {surah.get("memorized_ayahs", 0)} memorized · {surah.get("status", "In Progress")}</div>'
-                    f'</div>'
-                    f'</div>',
-                    unsafe_allow_html=True
-                )
-
-            with col_actions:
-                if st.button("🗑️", key=f"del_surah_{surah['id']}", help="Delete"):
+def render_surah_template_card(surah):
+    is_editing = st.session_state.get(f"edit_surah_{surah['id']}", False)
+    with st.container(border=True):
+        if not is_editing:
+            item_type = surah.get("type", "surah")
+            icon = "📖" if item_type == "surah" else "🤲"
+            type_label = "Surah" if item_type == "surah" else "Dua"
+            st.markdown(
+                f'<div class="entity-row admin-grid-card">'
+                f'<div class="entity-icon entity-icon--tall admin-resource-icon">{icon}</div>'
+                f'<div><div class="entity-title">{surah["name"]}</div>'
+                f'<div class="entity-meta">{type_label} · {surah["total_ayahs"]} ayahs</div></div></div>',
+                unsafe_allow_html=True,
+            )
+            edit_cols = st.columns(2)
+            with edit_cols[0]:
+                if st.button("Edit", key=f"edit_btn_surah_{surah['id']}", use_container_width=True):
+                    st.session_state[f"edit_surah_{surah['id']}"] = True
+                    st.rerun()
+            with edit_cols[1]:
+                if st.button("Delete", key=f"del_btn_surah_{surah['id']}", use_container_width=True):
                     delete_surah(surah["id"])
-                    st.success("✅ Removed!")
+                    st.session_state.pending_action = ("surah_removed", None)
+                    st.rerun()
+        else:
+            with st.form(f"edit_surah_form_{surah['id']}"):
+                new_name = st.text_input("Name", value=surah["name"], key=f"esn_{surah['id']}")
+                new_type = st.selectbox(
+                    "Type",
+                    ["Surah", "Dua"],
+                    index=0 if surah.get("type", "surah") == "surah" else 1,
+                    key=f"est_{surah['id']}",
+                )
+                new_ayahs = st.number_input(
+                    "Total ayahs",
+                    min_value=1,
+                    max_value=300,
+                    value=int(surah.get("total_ayahs", 1)),
+                    key=f"esa_{surah['id']}",
+                )
+                edit_cols = st.columns(2)
+                with edit_cols[0]: save_clicked = st.form_submit_button("Save", use_container_width=True)
+                with edit_cols[1]: cancel_clicked = st.form_submit_button("Cancel", use_container_width=True)
+                if save_clicked:
+                    if not new_name.strip():
+                        st.error("Name is required.")
+                    else:
+                        update_surah(surah["id"], {
+                            "name": new_name.strip(),
+                            "type": new_type.lower(),
+                            "total_ayahs": int(new_ayahs),
+                        })
+                        st.session_state[f"edit_surah_{surah['id']}"] = False
+                        st.rerun()
+                if cancel_clicked:
+                    st.session_state[f"edit_surah_{surah['id']}"] = False
                     st.rerun()
 
 
@@ -1392,34 +1403,41 @@ def assign_surah_tab(data):
         st.info("Add children or parents first.")
         return
 
-    # Get unassigned items (no kid_id and no parent_id)
-    available = [
-        s for s in data.get("surahs", [])
-        if not s.get("kid_id") and not s.get("parent_id")
-    ]
+    library = sorted(
+        [
+            s for s in data.get("surahs", [])
+            if not s.get("kid_id") and not s.get("parent_id")
+        ],
+        key=lambda s: str(s.get("name", "")).casefold(),
+    )
 
-    if not available:
-        st.warning("No surahs or duas available. Go to the 'Surah List' tab and click '📥 Load all surahs and duas from templates' first, or add them manually.")
+    if not library:
+        st.info("Add surahs or duas to the Quran List first.")
         return
 
     item_options = {}
-    for s in available:
-        icon = "📖" if s.get("type") == "surah" else "🤲"
-        label = f"{icon} {s['name']} ({s.get('type', 'surah')}, {s['total_ayahs']} ayahs)"
+    for s in library:
+        icon = "📖" if s.get("type", "surah") == "surah" else "🤲"
+        type_label = "Surah" if s.get("type", "surah") == "surah" else "Dua"
+        label = f"{icon} {s['name']} ({type_label}, {s['total_ayahs']} ayahs)"
         item_options[label] = s
 
     with st.form("assign_surah_form"):
         selected_label = st.selectbox(
-            "Choose item",
+            "Choose surah or dua from list",
             list(item_options.keys()),
             key="assign_surah_item"
         )
 
-        selected = item_options[selected_label]
-
         selected_assignees = render_assignee_selector(data, "assign_surah")
 
-        submitted = st.form_submit_button("Assign")
+        selected = item_options[selected_label]
+
+        type_label = "Surah" if selected.get("type", "surah") == "surah" else "Dua"
+        st.write(f"Type: **{type_label}**")
+        st.write(f"Total ayahs: **{selected['total_ayahs']}**")
+
+        submitted = st.form_submit_button("Assign Surah/Dua")
 
         if submitted:
             new_items = []
@@ -1437,7 +1455,7 @@ def assign_surah_tab(data):
                 new_items.append(new_item)
 
             add_surahs(new_items)
-            st.success(f"✅ '{selected['name']}' assigned!")
+            st.success("✅ Surah/Dua is assigned!")
             st.rerun()
 
 
