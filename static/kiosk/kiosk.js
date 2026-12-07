@@ -606,7 +606,12 @@
         var names = (c && c.backgrounds) || [];
         var out = [];
         for (var i = 0; i < names.length; i++) {
-            out.push(asset('backgrounds/' + encodeURIComponent(names[i])));
+            var value = names[i];
+            if (!value) continue;
+            /* Newer config sends ready-to-use sources (data URLs). Older config
+             * may still send bare filenames, so keep the static path fallback. */
+            if (/^(data:|https?:|blob:)/.test(value)) out.push(value);
+            else out.push(asset('backgrounds/' + encodeURIComponent(value)));
         }
         return out;
     }

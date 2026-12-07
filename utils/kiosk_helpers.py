@@ -1,6 +1,8 @@
 import streamlit as st
 import requests
 import hashlib
+import base64
+import mimetypes
 from pathlib import Path
 import json
 from datetime import date, datetime
@@ -399,6 +401,30 @@ def get_background_filenames():
     return files
 
 
+@st.cache_data(show_spinner=False)
+def get_background_sources():
+    """Background image sources for the kiosk screensaver.
+
+    Prefer embedded data URLs so the screensaver works even when /app/static is
+    behind Streamlit auth (private deployments). Fall back to static URLs by
+    filename if a file cannot be read.
+    """
+    bg_dir = Path("static/backgrounds")
+    sources = []
+    if not bg_dir.exists():
+        return sources
+    for f in sorted(bg_dir.iterdir()):
+        if f.suffix.lower() not in (".jpg", ".jpeg", ".png", ".gif", ".webp"):
+            continue
+        try:
+            mime = mimetypes.guess_type(f.name)[0] or "image/jpeg"
+            data = base64.b64encode(f.read_bytes()).decode("ascii")
+            sources.append(f"data:{mime};base64,{data}")
+        except OSError:
+            sources.append(f.name)
+    return sources
+
+
 def get_audio_filenames():
     adhan_dir = Path("static/adhan")
     result = {}
@@ -425,10 +451,10 @@ def get_audio_bytes(prayer):
 def get_kiosk_bootstrap():
     """Config for static/kiosk/kiosk.js, serialised into #kiosk-config.
 
-    Deliberately small. The client fetches prayer times itself (both APIs
-    send `Access-Control-Allow-Origin: *`) and streams adhan audio and
-    background images from /app/static/, so none of that is embedded here.
-    That is what keeps the iframe payload constant across reruns.
+    Kept small. Prayer times are fetched by the client (both APIs send CORS
+    headers) and adhan audio streams from /app/static/. Backgrounds are embedded
+    as data URLs so the screensaver still works when /app/static is behind
+    Streamlit auth on private deployments.
     """
     settings = load_kiosk_settings()
 
@@ -447,7 +473,7 @@ def get_kiosk_bootstrap():
         "trigger_adhan": st.session_state.pop("kiosk_test_adhan", None),
         "diagnostics": bool(st.session_state.get("kiosk_diagnostics", False)),
         "adhan_files": get_audio_filenames(),
-        "backgrounds": get_background_filenames(),
+        "backgrounds": get_background_sources(),
         "lat": PRAYER_LAT,
         "lon": PRAYER_LON,
         "method": PRAYER_METHOD,
