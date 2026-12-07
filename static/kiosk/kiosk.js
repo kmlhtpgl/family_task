@@ -204,10 +204,10 @@
         d = d || new Date();
         var base = { day: 'numeric', month: 'long', year: 'numeric' };
         var tries = [
-            { locale: 'en-GB', opts: { day: 'numeric', month: 'long', year: 'numeric', calendar: 'islamic-umalqura' } },
-            { locale: 'en-GB-u-ca-islamic-umalqura', opts: base },
-            { locale: 'en-GB', opts: { day: 'numeric', month: 'long', year: 'numeric', calendar: 'islamic' } },
-            { locale: 'en-u-ca-islamic', opts: base }
+            { locale: 'tr-TR', opts: { day: 'numeric', month: 'long', year: 'numeric', calendar: 'islamic-umalqura' } },
+            { locale: 'tr-u-ca-islamic-umalqura', opts: base },
+            { locale: 'tr-TR', opts: { day: 'numeric', month: 'long', year: 'numeric', calendar: 'islamic' } },
+            { locale: 'en-GB', opts: { day: 'numeric', month: 'long', year: 'numeric', calendar: 'islamic-umalqura' } }
         ];
         for (var i = 0; i < tries.length; i++) {
             try {
@@ -813,7 +813,7 @@
         parts.push(now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) +
             ' · ' + pad(now.getHours()) + ':' + pad(now.getMinutes()));
         var hijri = hijriDate(now);
-        if (hijri) parts.push('Hijri: ' + hijri);
+        if (hijri) parts.push('Hicri: ' + hijri.replace(/^Hicr[îi]\s*:?\s*/i, ''));
 
         var c = cfg();
         if (c && c.weather) {
