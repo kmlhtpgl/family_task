@@ -202,17 +202,40 @@
 
     function hijriDate(d) {
         d = d || new Date();
-        var base = { day: 'numeric', month: 'long', year: 'numeric' };
+        var months = [
+            'Muharrem', 'Safer', 'Rebîülevvel', 'Rebîülahir',
+            'Cemâziyelevvel', 'Cemâziyelahir', 'Recep', 'Şaban',
+            'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce'
+        ];
         var tries = [
-            { locale: 'tr-TR', opts: { day: 'numeric', month: 'long', year: 'numeric', calendar: 'islamic-umalqura' } },
-            { locale: 'tr-u-ca-islamic-umalqura', opts: base },
-            { locale: 'tr-TR', opts: { day: 'numeric', month: 'long', year: 'numeric', calendar: 'islamic' } },
-            { locale: 'en-GB', opts: { day: 'numeric', month: 'long', year: 'numeric', calendar: 'islamic-umalqura' } }
+            { locale: 'en-u-ca-islamic-umalqura-nu-latn', opts: { day: 'numeric', month: 'numeric', year: 'numeric' } },
+            { locale: 'en-GB', opts: { day: 'numeric', month: 'numeric', year: 'numeric', calendar: 'islamic-umalqura', numberingSystem: 'latn' } },
+            { locale: 'en-u-ca-islamic-nu-latn', opts: { day: 'numeric', month: 'numeric', year: 'numeric' } },
+            { locale: 'en-GB', opts: { day: 'numeric', month: 'numeric', year: 'numeric', calendar: 'islamic', numberingSystem: 'latn' } }
         ];
         for (var i = 0; i < tries.length; i++) {
             try {
-                var out = new Intl.DateTimeFormat(tries[i].locale, tries[i].opts).format(d);
-                if (out) return out;
+                var fmt = new Intl.DateTimeFormat(tries[i].locale, tries[i].opts);
+                var parts = typeof fmt.formatToParts === 'function' ? fmt.formatToParts(d) : null;
+                var day = 0, month = 0, year = 0;
+                if (parts) {
+                    for (var j = 0; j < parts.length; j++) {
+                        if (parts[j].type === 'day') day = parseInt(parts[j].value, 10);
+                        else if (parts[j].type === 'month') month = parseInt(parts[j].value, 10);
+                        else if (parts[j].type === 'year') year = parseInt(parts[j].value, 10);
+                    }
+                } else {
+                    var out = fmt.format(d);
+                    var nums = String(out).match(/\d+/g);
+                    if (nums && nums.length >= 3) {
+                        day = parseInt(nums[0], 10);
+                        month = parseInt(nums[1], 10);
+                        year = parseInt(nums[2], 10);
+                    }
+                }
+                if (year >= 1300 && year <= 1600 && month >= 1 && month <= 12 && day >= 1 && day <= 30) {
+                    return day + ' ' + months[month - 1] + ' ' + year;
+                }
             } catch (e) { /* try next */ }
         }
         return '';
