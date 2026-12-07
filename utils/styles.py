@@ -2094,51 +2094,49 @@ _KIOSK_CSS = """
 .kiosk-screensaver-img.active { opacity: 1; }
 .kiosk-screensaver-footer {
     position: fixed;
-    bottom: 28px;
+    bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 100000;
-    background: rgba(0, 0, 0, 0.55);
+    background: rgba(0, 0, 0, 0.62);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     color: #fff;
     font-family: var(--font);
-    font-size: 1.15em;
+    font-size: 0.84rem;
     font-weight: var(--weight-medium);
-    padding: 12px 28px;
-    /* Reads as a soft pill on one line and as a rounded panel once the items
-     * wrap, instead of turning into a 132px-tall stadium. */
-    border-radius: 28px;
-    text-align: center;
+    padding: 8px 14px;
+    border-radius: 999px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 10px 18px;
-    /* The pill must never clip. Each item keeps itself on one line, but the
-     * row is allowed to wrap: on an iPad portrait the three items need ~980px
-     * and only ~754px is available, so a nowrap container silently cut the
-     * weather off the end. */
-    flex-wrap: wrap;
+    gap: 10px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08);
     animation: kioskFadeIn 1s ease-out;
-    letter-spacing: 0.3px;
-    max-width: 92vw;
+    letter-spacing: 0.2px;
+    width: min(96vw, 1180px);
+    max-width: 96vw;
+    overflow: hidden;
+    white-space: nowrap;
 }
-.kiosk-screensaver-footer .kiosk-ss-time {
-    color: #fff;
-    font-weight: var(--weight-semibold);
+.kiosk-ss-ticker {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+}
+.kiosk-ss-ticker__track {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.5rem;
+    min-width: max-content;
+    animation: kioskTicker 28s linear infinite;
+    will-change: transform;
+}
+.kiosk-ss-ticker__item {
+    display: inline-block;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-.kiosk-screensaver-footer .kiosk-ss-prayer {
-    color: #A5B4FC;
-    font-weight: var(--weight-semibold);
-    white-space: nowrap;
-}
-.kiosk-screensaver-footer .kiosk-ss-weather {
-    color: #7DD3FC;
-    font-weight: var(--weight-semibold);
-    white-space: nowrap;
 }
 .kiosk-screensaver-footer .kiosk-audio-status {
     position: static;
@@ -2147,6 +2145,14 @@ _KIOSK_CSS = """
 @keyframes kioskFadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
+}
+@keyframes kioskTicker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .kiosk-ss-ticker__track { animation: none; }
+    .kiosk-ss-ticker__item[aria-hidden="true"] { display: none; }
 }
 
 /* The Kiosk runtime test controls. Plain buttons rather than st.button: the
@@ -2196,6 +2202,7 @@ _KIOSK_CSS = """
     color: #7DD3FC;
     font-weight: var(--weight-semibold);
     white-space: nowrap;
+    flex: 0 0 auto;
 }
 
 .kiosk-status {
@@ -2318,14 +2325,13 @@ _RESPONSIVE_CSS = """
 }
 @media (max-width: 768px) {
     .kiosk-screensaver-footer {
-        font-size: 0.9em;
-        padding: 10px 18px;
-        gap: 6px 10px;
-        bottom: 16px;
-        border-radius: 16px;
+        font-size: 0.74rem;
+        padding: 7px 10px;
+        gap: 8px;
+        bottom: 12px;
+        width: min(96vw, 1180px);
     }
-    .kiosk-screensaver-footer .kiosk-ss-weather,
-    .kiosk-screensaver-footer .kiosk-ss-prayer { white-space: normal; }
+    .kiosk-ss-ticker__track { animation-duration: 24s; }
 
     .top-navbar {
         padding: 0 0 0.625rem;

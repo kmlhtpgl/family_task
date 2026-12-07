@@ -200,6 +200,20 @@
         return pad(d.getDate()) + '-' + pad(d.getMonth() + 1) + '-' + d.getFullYear();
     }
 
+    function hijriDate(d) {
+        d = d || new Date();
+        var opts = { day: 'numeric', month: 'long', year: 'numeric' };
+        try {
+            return new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura', opts).format(d);
+        } catch (e) {
+            try {
+                return new Intl.DateTimeFormat('en-u-ca-islamic', opts).format(d);
+            } catch (e2) {
+                return '';
+            }
+        }
+    }
+
     /* ── toast ──────────────────────────────────────────────────────────── */
 
     var toastEl = null;
@@ -789,35 +803,47 @@
         return found ? { name: found.name, label: found.label, mins: best } : null;
     }
 
-    function renderFooter() {
-        if (!K.ssEl) return;
-        var foot = K.ssEl.querySelector('.kiosk-screensaver-footer');
-        if (!foot) return;
+    function tickerText() {
         var now = new Date();
         var parts = [];
-        if (K.ssPreview) {
-            parts.push('<span class="kiosk-ss-preview">Preview · tap anywhere to exit</span>');
+        parts.push(now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) +
+            ' · ' + pad(now.getHours()) + ':' + pad(now.getMinutes()));
+        var hijri = hijriDate(now);
+        if (hijri) parts.push('Hijri: ' + hijri);
+
+        var c = cfg();
+        if (c && c.weather) {
+            var weather = c.weather.icon + ' ' + c.weather.temp + c.weather.unit;
+            if (c.weather.condition) weather += ' ' + c.weather.condition;
+            if (c.weather.city) weather += ', ' + c.weather.city;
+            parts.push(weather);
         }
-        parts.push('<span class="kiosk-ss-time">' +
-            now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) +
-            ' · ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + '</span>');
 
         var np = nextPrayerInfo();
         if (np) {
             var left = np.mins >= 60
-                ? 'in ' + Math.floor(np.mins / 60) + 'h' + (np.mins % 60 ? ' ' + (np.mins % 60) + 'm' : '')
-                : 'in ' + np.mins + ' min';
-            parts.push('<span class="kiosk-ss-prayer">Next: ' + np.name +
-                       ' at ' + np.label + ' · ' + left + '</span>');
+                ? Math.floor(np.mins / 60) + 'h' + (np.mins % 60 ? ' ' + pad(np.mins % 60) + 'm' : '')
+                : np.mins + ' min';
+            parts.push('Next prayer: ' + np.name + ' ' + np.label + ' (in ' + left + ')');
         }
+        return parts.join('   •   ');
+    }
 
-        var c = cfg();
-        if (c && c.weather) {
-            parts.push('<span class="kiosk-ss-weather">' + c.weather.icon + ' ' +
-                       c.weather.temp + c.weather.unit + ' · ' + c.weather.condition +
-                       ' · ' + c.weather.city + '</span>');
+    function renderFooter() {
+        if (!K.ssEl) return;
+        var foot = K.ssEl.querySelector('.kiosk-screensaver-footer');
+        if (!foot) return;
+        var message = tickerText();
+        var html = '';
+        if (K.ssPreview) {
+            html += '<span class="kiosk-ss-preview">Preview · tap anywhere to exit</span>';
         }
-        foot.innerHTML = parts.join('');
+        html += '<div class="kiosk-ss-ticker" aria-label="Screensaver information ticker">' +
+            '<div class="kiosk-ss-ticker__track">' +
+            '<span class="kiosk-ss-ticker__item">' + message + '</span>' +
+            '<span class="kiosk-ss-ticker__item" aria-hidden="true">' + message + '</span>' +
+            '</div></div>';
+        foot.innerHTML = html;
     }
 
     function hideScreensaver() {
