@@ -202,16 +202,20 @@
 
     function hijriDate(d) {
         d = d || new Date();
-        var opts = { day: 'numeric', month: 'long', year: 'numeric' };
-        try {
-            return new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura', opts).format(d);
-        } catch (e) {
+        var base = { day: 'numeric', month: 'long', year: 'numeric' };
+        var tries = [
+            { locale: 'en-GB', opts: { day: 'numeric', month: 'long', year: 'numeric', calendar: 'islamic-umalqura' } },
+            { locale: 'en-GB-u-ca-islamic-umalqura', opts: base },
+            { locale: 'en-GB', opts: { day: 'numeric', month: 'long', year: 'numeric', calendar: 'islamic' } },
+            { locale: 'en-u-ca-islamic', opts: base }
+        ];
+        for (var i = 0; i < tries.length; i++) {
             try {
-                return new Intl.DateTimeFormat('en-u-ca-islamic', opts).format(d);
-            } catch (e2) {
-                return '';
-            }
+                var out = new Intl.DateTimeFormat(tries[i].locale, tries[i].opts).format(d);
+                if (out) return out;
+            } catch (e) { /* try next */ }
         }
+        return '';
     }
 
     /* ── toast ──────────────────────────────────────────────────────────── */
