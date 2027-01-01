@@ -46,6 +46,8 @@ BOARD_ALIASES = {
     "muted": "text-secondary",
     "faint": "text-tertiary",
     "accent": "accent",
+    "accent-subtle": "accent-subtle",
+    "accent-border": "accent-border",
     "good": "success",
     "warn": "warning",
     "late": "danger",

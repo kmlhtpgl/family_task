@@ -9,7 +9,7 @@ from utils.achievement_helpers import get_parent_achievements
 from utils.data_helpers import today_string
 from utils.styles import avatar_image, achievement_badge
 from utils.summary_helpers import compute_weekly_summary
-from utils.page_chrome import render_page_header, render_profile_identity, render_stat_strip
+from utils.page_chrome import render_page_header, render_profile_identity, render_stat_strip, render_user_select_scope
 
 
 def parents_profiles_page(data):
@@ -33,10 +33,12 @@ def parents_profiles_page(data):
         for parent in parents
     }
 
-    selected_name = st.selectbox(
-        "Choose profile",
-        list(parent_options.keys())
-    )
+    with st.container():
+        render_user_select_scope()
+        selected_name = st.selectbox(
+            "Choose profile",
+            list(parent_options.keys())
+        )
 
     selected_parent = None
 

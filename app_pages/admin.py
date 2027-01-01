@@ -41,7 +41,7 @@ from utils.storage_helpers import upload_profile_photo, delete_profile_photo
 from utils.task_helpers import get_effective_points
 from utils.admin_helpers import load_admin_password, save_admin_password
 from utils.kiosk_helpers import get_prayer_times, get_audio_bytes, get_weather
-from utils.page_chrome import render_admin_section_header, render_focus_panel, render_page_header, render_stat_strip
+from utils.page_chrome import render_admin_section_header, render_focus_panel, render_page_header, render_stat_strip, render_user_select_scope
 from utils.styles import avatar_image
 
 
@@ -133,7 +133,7 @@ def _make_close_handler(state_key):
     return _close
 
 
-def _render_profile_row(profile, photo_field, details, edit_key, delete_key):
+def _render_profile_row(profile, photo_field, details, edit_key, delete_key, selected=False):
     """Draw one parent or child row. Returns "edit"/"delete" when a button is pressed."""
     with st.container(border=True):
         avatar_col, detail_col, edit_col, delete_col = st.columns([1, 3, 1, 1], gap="medium")
@@ -143,8 +143,9 @@ def _render_profile_row(profile, photo_field, details, edit_key, delete_key):
 
         with detail_col:
             meta = "".join(f'<div class="entity-meta">{escape(line)}</div>' for line in details if line)
+            card_class = "entity-row admin-grid-card user-card is-selected" if selected else "entity-row admin-grid-card user-card"
             st.markdown(
-                f'<div class="entity-row admin-grid-card"><div>'
+                f'<div class="{card_class}"><div>'
                 f'<div class="entity-title">{escape(str(profile.get("name", "")))}</div>'
                 f'{meta}</div></div>',
                 unsafe_allow_html=True,
@@ -152,7 +153,12 @@ def _render_profile_row(profile, photo_field, details, edit_key, delete_key):
 
         pressed = None
         with edit_col:
-            if st.button("✏️ Edit", key=edit_key, use_container_width=True):
+            if st.button(
+                "✏️ Edit",
+                key=edit_key,
+                use_container_width=True,
+                type="primary" if selected else "secondary",
+            ):
                 pressed = "edit"
         with delete_col:
             if st.button("🗑️ Delete", key=delete_key, use_container_width=True):
@@ -262,6 +268,7 @@ def parents_tab(data):
             details,
             edit_key=f"edit_parent_{parent['id']}",
             delete_key=f"delete_parent_{parent['id']}",
+            selected=st.session_state.get("editing_parent_id") == parent["id"],
         )
 
         if pressed == "edit":
@@ -450,6 +457,7 @@ def add_child_tab(data):
             details,
             edit_key=f"edit_kid_{kid['id']}",
             delete_key=f"delete_kid_{kid['id']}",
+            selected=st.session_state.get("editing_kid_id") == kid["id"],
         )
 
         if pressed == "edit":
@@ -879,9 +887,11 @@ def remove_assignment_tab(data):
         if data.get("parents"):
             filter_choices.append("All parents")
             filter_choices.extend([f"👨‍👩‍👧 {p['name']}" for p in data["parents"]])
-        selected_filter = st.segmented_control(
-            "Filter by", filter_choices, default="All", key="admin_filter_select"
-        )
+        with st.container():
+            render_user_select_scope()
+            selected_filter = st.segmented_control(
+                "Filter by", filter_choices, default="All", key="admin_filter_select"
+            )
 
         scol1, scol2 = st.columns(2)
         with scol1:
@@ -962,7 +972,9 @@ def render_assignee_selector(data, key_prefix):
     if not choices:
         st.warning("No children or parents added yet.")
         return []
-    selected = st.radio("Assign to", choices, horizontal=True, key=f"{key_prefix}_name")
+    with st.container():
+        render_user_select_scope()
+        selected = st.radio("Assign to", choices, horizontal=True, key=f"{key_prefix}_name")
     if selected == "All children":
         return [{"kid_id": k["id"], "parent_id": None} for k in data["kids"]]
     if selected == "All parents":
@@ -986,7 +998,9 @@ def render_person_selector(data, key_prefix):
     if not choices:
         st.warning("No children or parents added yet.")
         return None
-    selected = st.radio("Select", choices, horizontal=True, key=f"{key_prefix}_name")
+    with st.container():
+        render_user_select_scope()
+        selected = st.radio("Select", choices, horizontal=True, key=f"{key_prefix}_name")
     if selected.startswith("🧒 "):
         name = selected.replace("🧒 ", "")
         kid = next(k for k in data["kids"] if k["name"] == name)

@@ -58,3 +58,13 @@ def render_admin_section_header(title: str, description: str, code: str) -> None
         f'<strong>{escape(title)}</strong><small>{escape(description)}</small></div>',
         unsafe_allow_html=True,
     )
+
+
+def render_user_select_scope() -> None:
+    """Mark the enclosing Streamlit block as a person-selection surface.
+
+    The shared selected-user rules in utils/styles.py key off this node so
+    ordinary radios, filters and buttons keep their own styling. Call it inside
+    a `st.container()` immediately before the selection widget.
+    """
+    st.markdown('<div class="user-select-scope"></div>', unsafe_allow_html=True)

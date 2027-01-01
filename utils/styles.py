@@ -2379,10 +2379,165 @@ _RESPONSIVE_CSS = """
         font-size: 0.6875rem !important;
         padding: 0.3125rem 0.125rem !important;
     }
+    .stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label,
+    .stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_control"] {
+        gap: 0.3rem !important;
+        padding: 0.3125rem 0.5rem !important;
+    }
     .card { padding: 1rem; }
     .metric-card { padding: 1rem !important; }
     .task-item { padding: 0.75rem 0.875rem; }
     .metric-display { padding: 0.75rem; }
+}
+"""
+
+
+_USER_SELECT_CSS = """
+.user-select-scope {
+    display: none;
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label,
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_control"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+    background: var(--surface-1) !important;
+    border: 1px solid var(--border-default) !important;
+    color: var(--text-primary) !important;
+    font-weight: var(--weight-medium) !important;
+    transition: background var(--transition) !important,
+                border-color var(--transition) !important,
+                color var(--transition) !important,
+                box-shadow var(--transition) !important;
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label:hover,
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_control"]:hover {
+    background: var(--surface-2) !important;
+    border-color: var(--border-strong) !important;
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio [data-baseweb="radio"] {
+    display: none !important;
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label::after,
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_control"]::after {
+    content: "";
+    flex: 0 0 1.125rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--accent-fg);
+    font-size: 0.75rem;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    display: inline-grid;
+    place-items: center;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label[data-checked="true"],
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label[data-checked="true"] p,
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_controlActive"],
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_controlActive"] p {
+    background: var(--accent-subtle) !important;
+    border-color: var(--accent-border) !important;
+    color: var(--accent) !important;
+    font-weight: var(--weight-semibold) !important;
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label[data-checked="true"]::after,
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_controlActive"]::after {
+    content: "✓";
+    background: var(--accent);
+    border-color: var(--accent);
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label:focus-within,
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_control"]:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px !important;
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-testid="stSelectbox"] div[data-baseweb="select"] {
+    position: relative;
+    padding-left: 2rem !important;
+    background: var(--accent-subtle) !important;
+    border: 1px solid var(--accent-border) !important;
+    border-radius: var(--radius) !important;
+    transition: background var(--transition) !important, border-color var(--transition) !important;
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-testid="stSelectbox"] div[data-baseweb="select"]::after {
+    content: "✓";
+    position: absolute;
+    left: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 0.75rem;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-testid="stSelectbox"] div[value] {
+    color: var(--accent) !important;
+    font-weight: var(--weight-semibold) !important;
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stMultiSelect [data-baseweb="tag"] {
+    position: relative;
+    padding-left: 1.75rem !important;
+    font-weight: var(--weight-semibold) !important;
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stMultiSelect [data-baseweb="tag"]::before {
+    content: "✓";
+    position: absolute;
+    left: 0.3rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1rem;
+    height: 1rem;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 0.6875rem;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    display: grid;
+    place-items: center;
+}
+.user-card {
+    position: relative;
+    padding: 0.5rem 2.25rem 0.5rem 0.75rem !important;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius);
+    background: var(--surface-1);
+    transition: background var(--transition), border-color var(--transition);
+}
+.user-card.is-selected {
+    background: var(--accent-subtle);
+    border-color: var(--accent-border);
+}
+.user-card.is-selected .entity-title {
+    color: var(--accent);
+}
+.user-card.is-selected::after {
+    content: "✓";
+    position: absolute;
+    right: 0.625rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 0.75rem;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    display: grid;
+    place-items: center;
 }
 """
 
@@ -2408,6 +2563,7 @@ def _build_css() -> str:
             _COMPONENT_CSS,
             _CHROME_CSS,
             _BOARD_CSS,
+            _USER_SELECT_CSS,
             _KIOSK_CSS,
             _RESPONSIVE_CSS,
         )

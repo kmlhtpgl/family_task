@@ -15,7 +15,7 @@ from utils.book_helpers import (
 )
 from utils.db_helpers import update_book, delete_book, add_reading_log
 from utils.data_helpers import today_string
-from utils.page_chrome import render_focus_panel, render_page_header, render_stat_strip
+from utils.page_chrome import render_focus_panel, render_page_header, render_stat_strip, render_user_select_scope
 
 
 def reading_library_page(data):
@@ -28,7 +28,9 @@ def reading_library_page(data):
     reader_labels = [f"Kid · {k['name']}" for k in data["kids"]]
     reader_labels += [f"Parent · {p['name']}" for p in data.get("parents", [])]
 
-    selected_label = st.radio("Choose reader", reader_labels, horizontal=True, key="reader_select")
+    with st.container():
+        render_user_select_scope()
+        selected_label = st.radio("Choose reader", reader_labels, horizontal=True, key="reader_select")
 
     if selected_label.startswith("Kid · "):
         name = selected_label.replace("Kid · ", "")
