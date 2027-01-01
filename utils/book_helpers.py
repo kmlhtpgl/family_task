@@ -1,3 +1,4 @@
+import calendar
 from datetime import date, datetime
 
 from utils.data_helpers import today_string
@@ -136,33 +137,27 @@ def format_date_short(iso_str):
     return dt.strftime("%b %d, %Y")
 
 
+def _add_months(day, months):
+    index = day.year * 12 + (day.month - 1) + months
+    year, month = divmod(index, 12)
+    month += 1
+    return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
+
+
 def format_elapsed(start_iso, end_date_str=None):
     if not start_iso:
         return ""
 
     start = datetime.fromisoformat(start_iso).date()
     end = date.fromisoformat(end_date_str) if end_date_str else date.today()
+    if end < start:
+        return ""
 
-    years = end.year - start.year
-    months = end.month - start.month
-    days = end.day - start.day
-
-    if days < 0:
-        months -= 1
-        prev_month = end.month - 1
-        prev_month_year = end.year
-        if prev_month == 0:
-            prev_month = 12
-            prev_month_year -= 1
-        days_in_prev_month = (
-            date(prev_month_year, prev_month + 1, 1)
-            - date(prev_month_year, prev_month, 1)
-        ).days
-        days += days_in_prev_month
-
-    if months < 0:
-        years -= 1
-        months += 12
+    total_months = (end.year - start.year) * 12 + end.month - start.month
+    while total_months > 0 and _add_months(start, total_months) > end:
+        total_months -= 1
+    days = (end - _add_months(start, total_months)).days
+    years, months = divmod(total_months, 12)
 
     parts = []
     if years > 0:
