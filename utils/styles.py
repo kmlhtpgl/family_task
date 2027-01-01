@@ -2399,7 +2399,7 @@ _USER_SELECT_CSS = """
 .stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-testid="stSelectbox"] div[data-baseweb="select"] {
     position: relative;
     padding-left: 2rem !important;
-    background: var(--surface-1) !important;
+    background: transparent !important;
     border: 1px solid var(--border-default) !important;
     border-radius: var(--radius) !important;
     transition: background var(--transition) !important, border-color var(--transition) !important;
@@ -2427,14 +2427,14 @@ _USER_SELECT_CSS = """
     padding: 0.5rem 2.25rem 0.5rem 0.75rem !important;
     border: 1px solid var(--border-default) !important;
     border-radius: var(--radius) !important;
-    background: var(--surface-1) !important;
+    background: transparent !important;
     transition: background var(--transition) !important, border-color var(--transition) !important;
 }
 .stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label[data-checked="true"] {
     color: var(--accent) !important;
     font-weight: var(--weight-semibold) !important;
     background: transparent !important;
-    border: none !important;
+    border: 1px solid var(--border-default) !important;
 }
 .stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label p {
     min-height: 1.375rem !important;
