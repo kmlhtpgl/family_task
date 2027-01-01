@@ -2399,113 +2399,42 @@ _USER_SELECT_CSS = """
 .stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-testid="stSelectbox"] div[data-baseweb="select"] {
     position: relative;
     padding-left: 2rem !important;
-    background: var(--accent-subtle) !important;
-    border: 1px solid var(--accent-border) !important;
+    background: var(--surface-1) !important;
+    border: 1px solid var(--border-default) !important;
     border-radius: var(--radius) !important;
     transition: background var(--transition) !important, border-color var(--transition) !important;
 }
 .stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-testid="stSelectbox"] div[data-baseweb="select"]::after {
-    content: "✓";
-    position: absolute;
-    left: 0.5rem;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 1.125rem;
-    height: 1.125rem;
-    border-radius: var(--radius-full);
-    background: var(--accent);
-    color: var(--accent-fg);
-    font-size: 0.75rem;
-    font-weight: var(--weight-bold);
-    line-height: 1;
-    display: grid;
-    place-items: center;
-    pointer-events: none;
+    display: none;
 }
 .stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-testid="stSelectbox"] div[value] {
-    color: var(--accent) !important;
-    font-weight: var(--weight-semibold) !important;
+    color: var(--text-primary) !important;
+    font-weight: var(--weight-medium) !important;
 }
 .stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stMultiSelect [data-baseweb="tag"] {
     position: relative;
-    padding-left: 1.75rem !important;
-    font-weight: var(--weight-semibold) !important;
+    padding-left: 0 !important;
+    font-weight: var(--weight-medium) !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
 }
 .stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stMultiSelect [data-baseweb="tag"]::before {
-    content: "✓";
-    position: absolute;
-    left: 0.3rem;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 1rem;
-    height: 1rem;
-    border-radius: var(--radius-full);
-    background: var(--accent);
-    color: var(--accent-fg);
-    font-size: 0.6875rem;
-    font-weight: var(--weight-bold);
-    line-height: 1;
-    display: grid;
-    place-items: center;
+    display: none;
 }
 .user-card {
     position: relative;
     padding: 0.5rem 2.25rem 0.5rem 0.75rem !important;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius);
-    background: var(--surface-1);
-    transition: background var(--transition), border-color var(--transition);
+    border: 1px solid var(--border-default) !important;
+    border-radius: var(--radius) !important;
+    background: var(--surface-1) !important;
+    transition: background var(--transition) !important, border-color var(--transition) !important;
 }
-.user-card.is-selected {
-    background: var(--accent-subtle);
-    border-color: var(--accent-border);
-}
-.user-card.is-selected .entity-title {
-    color: var(--accent);
-}
-.user-card.is-selected::after {
-    content: "✓";
-    position: absolute;
-    right: 0.625rem;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: var(--radius-full);
-    background: var(--accent);
-    color: var(--accent-fg);
-    font-size: 0.75rem;
-    font-weight: var(--weight-bold);
-    line-height: 1;
-    display: grid;
-    place-items: center;
-}
-/* ── Selected‑user radio styling (scoped to the widget sibling of .user‑select‑scope) ── */
 .stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label[data-checked="true"] {
-    background: var(--accent-subtle) !important;
-    border: 1px solid var(--accent-border) !important;
     color: var(--accent) !important;
     font-weight: var(--weight-semibold) !important;
-    transition: background var(--transition) !important,
-                border-color var(--transition) !important,
-                color var(--transition) !important;
-}
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label[data-checked="true"]::after {
-    content: "✓";
-    position: absolute;
-    right: 0.625rem;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 1.125rem;
-    height: 1.125rem;
-    border-radius: var(--radius-full);
-    background: var(--accent);
-    color: var(--accent-fg);
-    font-size: 0.75rem;
-    font-weight: var(--weight-bold);
-    line-height: 1;
-    display: grid;
-    place-items: center;
+    background: transparent !important;
+    border: none !important;
 }
 .stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label p {
     min-height: 1.375rem !important;
