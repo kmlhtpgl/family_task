@@ -2480,6 +2480,40 @@ _USER_SELECT_CSS = """
     display: grid;
     place-items: center;
 }
+/* ── Selected‑user radio styling (scoped to the widget sibling of .user‑select‑scope) ── */
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label[data-checked="true"] {
+    background: var(--accent-subtle) !important;
+    border: 1px solid var(--accent-border) !important;
+    color: var(--accent) !important;
+    font-weight: var(--weight-semibold) !important;
+    transition: background var(--transition) !important,
+                border-color var(--transition) !important,
+                color var(--transition) !important;
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label[data-checked="true"]::after {
+    content: "✓";
+    position: absolute;
+    right: 0.625rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 0.75rem;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    display: grid;
+    place-items: center;
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label p {
+    min-height: 1.375rem !important;
+}
+.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label:focus-within {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px !important;
+}
 """
 
 
