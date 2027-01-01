@@ -2396,65 +2396,6 @@ _USER_SELECT_CSS = """
 .user-select-scope {
     display: none;
 }
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label,
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_control"] {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 0.45rem !important;
-    background: var(--surface-1) !important;
-    border: 1px solid var(--border-default) !important;
-    color: var(--text-primary) !important;
-    font-weight: var(--weight-medium) !important;
-    transition: background var(--transition) !important,
-                border-color var(--transition) !important,
-                color var(--transition) !important,
-                box-shadow var(--transition) !important;
-}
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label:hover,
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_control"]:hover {
-    background: var(--surface-2) !important;
-    border-color: var(--border-strong) !important;
-}
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio [data-baseweb="radio"] {
-    display: none !important;
-}
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label::after,
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_control"]::after {
-    content: "";
-    flex: 0 0 1.125rem;
-    width: 1.125rem;
-    height: 1.125rem;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-full);
-    background: transparent;
-    color: var(--accent-fg);
-    font-size: 0.75rem;
-    font-weight: var(--weight-bold);
-    line-height: 1;
-    display: inline-grid;
-    place-items: center;
-    transition: background var(--transition), border-color var(--transition), color var(--transition);
-}
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label[data-checked="true"],
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label[data-checked="true"] p,
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_controlActive"],
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_controlActive"] p {
-    background: var(--accent-subtle) !important;
-    border-color: var(--accent-border) !important;
-    color: var(--accent) !important;
-    font-weight: var(--weight-semibold) !important;
-}
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label[data-checked="true"]::after,
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_controlActive"]::after {
-    content: "✓";
-    background: var(--accent);
-    border-color: var(--accent);
-}
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) .stRadio label:focus-within,
-.stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-baseweb="button-group"] [kind="segmented_control"]:focus-visible {
-    outline: 2px solid var(--accent) !important;
-    outline-offset: 2px !important;
-}
 .stApp [data-testid="stVerticalBlock"]:has(.user-select-scope) [data-testid="stSelectbox"] div[data-baseweb="select"] {
     position: relative;
     padding-left: 2rem !important;
